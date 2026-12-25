@@ -53,11 +53,12 @@ kbd {
 
 .pile {
     display: flex;
+    align-items: center;
     gap: 8px;
     font-size: 14px;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .turn {
         flex-direction: row-reverse;
         flex-wrap: wrap;

@@ -1,12 +1,20 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
-import type { PlayerState } from "../../engine/types";
+import type { PassiveInstance, PlayerState } from "../../engine/types";
 import DiverArt from "../art/DiverArt.vue";
-import type { Floater } from "../composables/useBattleFx";
+import type { Flashes, Floater } from "../composables/useBattleFx";
 import FloatingNumbers from "./FloatingNumbers.vue";
+import PassiveRow from "./PassiveRow.vue";
 import VitalsBar from "./VitalsBar.vue";
 
-defineProps<{ player: PlayerState; hit: number; floaters: readonly Floater[] }>();
+defineProps<{
+    player: PlayerState;
+    hit: number;
+    floaters: readonly Floater[];
+    /** 卡牌给的持续效果；遗物的在状态条里。 */
+    passives: readonly PassiveInstance[];
+    flashes: Flashes;
+}>();
 const { t: translate } = useI18n();
 </script>
 
@@ -19,13 +27,14 @@ const { t: translate } = useI18n();
             <FloatingNumbers :items="floaters" />
         </div>
         <div class="info">
-            <h2>{{ translate("battle.diver") }}</h2>
+            <h2>{{ translate("divers.salvager.name") }}</h2>
             <VitalsBar
                 :hp="player.hp"
                 :max-hp="player.maxHp"
                 :guard="player.guard"
                 :statuses="player.statuses"
             />
+            <PassiveRow v-if="passives.length" :passives="passives" :flashes="flashes" />
         </div>
     </article>
 </template>
@@ -85,7 +94,7 @@ const { t: translate } = useI18n();
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .player {
         flex-direction: row;
         justify-content: flex-start;

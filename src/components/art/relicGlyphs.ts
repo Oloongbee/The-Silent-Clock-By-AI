@@ -1,0 +1,98 @@
+import { ring, type Glyph } from "./glyph";
+
+/** 遗物图标：坐标系 48 × 48。 */
+export const RELIC_GLYPHS: Readonly<Record<string, readonly Glyph[]>> = {
+    oldHelmet: [
+        { d: "M10 26Q10 6 25 6t14 20q0 8-5 12H15q-5-4-5-12Z", tone: "brass" },
+        { d: "M9 38h31v5H9Z", tone: "iron" },
+        { d: ring(28, 24, 9), tone: "ink" },
+        { d: ring(28, 24, 6), tone: "lamp" },
+        { d: "M28 15v18M19 24h18", tone: "brass", line: 2 },
+        { d: "M15 14q4-5 9-5", tone: "glow", line: 2.5 },
+        { d: "m12 30 5 2-3 5", tone: "ink", line: 1.5 },
+    ],
+    brassCompass: [
+        { d: ring(24, 27, 17), tone: "brass" },
+        { d: ring(24, 27, 12), tone: "ink" },
+        { d: "M20 4h8v6h-8Z", tone: "brass" },
+        { d: "M24 17l4 10h-8Z", tone: "danger" },
+        { d: "M24 37l4-10h-8Z", tone: "water" },
+        { d: "M13 27h2M33 27h2", tone: "glow", line: 2 },
+    ],
+    tarredRope: [
+        { d: "M24 8c-24 0-22 14 0 14s24 14 0 14-24-12 0-14 22-14 0-14Z", tone: "ink", line: 10 },
+        { d: "M24 8c-24 0-22 14 0 14s24 14 0 14-24-12 0-14 22-14 0-14Z", tone: "rope", line: 6 },
+        { d: "M9 12l5 4M30 9l4 5M12 32l5-3M32 25l4 5M20 20l3 5", tone: "ink", line: 2 },
+        { d: "M38 36l5 7M42 34l3 6", tone: "rope", line: 2.5 },
+    ],
+    spareTank: [
+        { d: "M15 16q0-6 9-6t9 6v24q0 4-4 4H19q-4 0-4-4Z", tone: "verdigris" },
+        { d: "M15 22h18M15 36h18", tone: "brass", line: 3 },
+        { d: "M21 4h6v7h-6Z", tone: "iron" },
+        { d: "M16 5h16", tone: "brass", line: 3 },
+        { d: "M20 25v8", tone: "glow", line: 3 },
+        { d: ring(39, 12, 3) + ring(42, 22, 2), tone: "water" },
+    ],
+    reliefSpout: [
+        { d: "M6 30h16v-8h8v8q0 10-10 10H6Z", tone: "brass" },
+        { d: "M18 16h16v7H18Z", tone: "iron" },
+        { d: "M26 6v10M18 7h16", tone: "danger", line: 4 },
+        { d: "M35 26q8 0 8 6M34 32q6 2 5 9M36 20q8-4 9-11", tone: "water", line: 2.5 },
+        { d: "M10 34h8", tone: "glow", line: 2.5 },
+    ],
+    steamWhistle: [
+        { d: "M16 20h14v18H16Z", tone: "brass" },
+        { d: "M14 14q9-9 18 0v3H14Z", tone: "brass" },
+        { d: "M12 38h22v5H12Z", tone: "iron" },
+        { d: "M16 22h14", tone: "ink", line: 3 },
+        { d: "M30 32h10V22", tone: "iron", line: 4 },
+        { d: "M34 8q4-5 8-2M8 12Q3 9 6 4M20 5q-2-4 2-4", tone: "water", line: 2.5 },
+        { d: "M20 27v7", tone: "glow", line: 2.5 },
+    ],
+    crackedLens: [
+        { d: "M31 31l12 12", tone: "rope", line: 6 },
+        { d: ring(20, 20, 16), tone: "brass" },
+        { d: ring(20, 20, 12), tone: "water" },
+        { d: "M22 8l-5 9 7 4-6 5 3 6", tone: "ink", line: 2.5 },
+        { d: "M17 17l-6-2M24 21l7-1", tone: "ink", line: 1.5 },
+        { d: "M12 14q2-4 5-5", tone: "glow", line: 2 },
+    ],
+    thickGasket: [
+        { d: ring(24, 24, 16), tone: "ink", line: 13 },
+        { d: ring(24, 24, 16), tone: "rust", line: 9 },
+        { d: ring(24, 24, 19), tone: "brass", line: 2 },
+        {
+            d: "M24 5v6M24 37v6M5 24h6M37 24h6M11 11l4 4M33 33l4 4M37 11l-4 4M11 37l4-4",
+            tone: "glow",
+            line: 2.5,
+        },
+    ],
+    barnacleCharm: [
+        { d: "M24 14Q14 2 24 2t0 12", tone: "rope", line: 2.5 },
+        { d: "M8 40l7-22h18l7 22q-16 7-32 0Z", tone: "bone" },
+        { d: "M15 20l-3 21M21 19l-1 24M28 19l1 24M33 20l3 21", tone: "ink", line: 1.8 },
+        { d: "M14 18q10-6 20 0-10 7-20 0Z", tone: "ink" },
+        { d: "M20 17l4-6 4 6-4 4Z", tone: "danger" },
+    ],
+    tradeToken: [
+        { d: "M24 3l18 10v21L24 45 6 34V13Z", tone: "brass" },
+        { d: "M24 9l13 7v15l-13 8-13-8V16Z", tone: "ink", line: 2 },
+        { d: "M18 32q-1-14 6-15 7 1 6 15Z", tone: "ink" },
+        { d: "M15 33h18", tone: "ink", line: 3 },
+        { d: ring(24, 6.5, 1.6), tone: "ink" },
+        { d: "M12 14l7-4", tone: "glow", line: 2 },
+    ],
+    deepLogbook: [
+        { d: "M9 7h27q4 0 4 4v32H12q-4 0-4-4Z", tone: "rust" },
+        { d: "M13 37h26v5H13q-3-2 0-5Z", tone: "bone" },
+        { d: "M15 7v30", tone: "ink", line: 2 },
+        { d: "M20 14h13M20 20h13", tone: "glow", line: 2 },
+        { d: "M20 27q3-4 6 0t6 0", tone: "water", line: 2.5 },
+        { d: "M31 37v9l-3-2-3 2v-9Z", tone: "danger" },
+    ],
+    coralHeart: [
+        { d: "M24 43C6 30 4 20 8 13q6-8 16 2Q34 5 40 13q4 7-16 30Z", tone: "danger" },
+        { d: "M24 40V24M24 30l-8-7v-6M24 26l8-6v-5M16 22l-4-2M32 21l4-1", tone: "bone", line: 3 },
+        { d: ring(16, 16, 2) + ring(32, 14, 2) + ring(24, 22, 2), tone: "bone" },
+    ],
+};

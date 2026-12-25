@@ -34,10 +34,18 @@ export type Effect = EffectBase &
         | { kind: "pressure"; amount: number }
         | { kind: "ventAll"; guardPerPoint: number }
         | { kind: "raisePressureLimit"; amount: number }
+        /** 本场战斗内获得一个持续效果。 */
+        | { kind: "grantPassive"; passiveId: string }
     );
+
+/** starter 只出现在起始牌组，不进奖励和商贩。 */
+export type CardRarity = "starter" | "common" | "uncommon" | "rare";
 
 export interface CardDef {
     id: string;
+    rarity: CardRarity;
+    /** 强化版才有：原版的 id。强化版是独立条目，id 为原版加 "Plus"。 */
+    upgradeOf?: string;
     type: CardType;
     cost: number;
     /** 打出时的水压变化，先于 effects 结算。 */
@@ -67,7 +75,26 @@ export interface EncounterDef {
     startMoves?: readonly number[];
 }
 
+export type TriggerPoint =
+    "battleStart" | "turnStart" | "enteredHighPressure" | "burst" | "enemyDefeated";
+
+/** 遗物和卡牌共用的持续效果。effects 不能使用 chosen 目标。 */
+export interface PassiveDef {
+    id: string;
+    on: TriggerPoint;
+    effects: readonly Effect[];
+    /** 每场战斗最多触发几次，缺省为不限。 */
+    limit?: number;
+}
+
+export interface PassiveInstance {
+    uid: string;
+    defId: string;
+    timesTriggered: number;
+}
+
 export interface ContentDb {
+    passives: Readonly<Record<string, PassiveDef>>;
     cards: Readonly<Record<string, CardDef>>;
     enemies: Readonly<Record<string, EnemyDef>>;
     encounters: Readonly<Record<string, EncounterDef>>;
@@ -86,6 +113,11 @@ export interface PlayerState {
     airPerTurn: number;
     pressure: number;
     pressureLimit: number;
+    highPressureAt: number;
+    pressureDecayPerTurn: number;
+    /** 尚未用掉的“首次爆压”减伤：下一次爆压改为失去这么多生命。 */
+    nextBurstLoss: number | null;
+    passives: PassiveInstance[];
     statuses: Statuses;
 }
 
@@ -148,11 +180,19 @@ export type BattleEvent =
     | { type: "statusChanged"; targetUid: string; status: StatusId; stacks: number }
     | { type: "enemyActed"; enemyUid: string; moveId: string }
     | { type: "enemyDefeated"; enemyUid: string }
+    | { type: "passiveGranted"; passive: PassiveInstance }
+    | { type: "passiveTriggered"; passive: PassiveInstance }
     | { type: "battleEnded"; result: "won" | "lost" };
 
 export interface StepResult {
     state: BattleState;
     events: BattleEvent[];
+}
+
+export interface PressureRules {
+    limit: number;
+    highAt: number;
+    decayPerTurn: number;
 }
 
 export interface BattleSetup {
@@ -162,6 +202,12 @@ export interface BattleSetup {
     seed: number;
     hp?: number;
     maxHp?: number;
+    /** 开战时的水压，缺省为 0。不算上升，不触发渗漏、爆压和持续效果。 */
+    pressure?: number;
+    /** 缺省时使用 RULES 里的数值。 */
+    pressureRules?: PressureRules;
+    passives?: readonly string[];
+    firstBurstLoss?: number;
 }
 
 /** 界面用的预览，数值已计入状态修正。 */

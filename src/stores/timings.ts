@@ -16,11 +16,14 @@ export const EVENT_PAUSE: Readonly<Record<BattleEvent["type"], number>> = {
     statusChanged: 140,
     enemyActed: 280,
     enemyDefeated: 480,
+    passiveGranted: 300,
+    passiveTriggered: 260,
     battleEnded: 320,
 };
 
 export const REDUCED_MOTION_FACTOR = 0.2;
 export const NOTICE_DURATION = 1800;
+export const RUN_NOTICE_DURATION = 3200;
 export const OVERSHOOT_PAUSE = 380;
 
 export function pauseFor(event: BattleEvent): number {

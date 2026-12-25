@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { StatusId } from "../../engine/types";
 
-export type IconName = StatusId | "attack" | "guard" | "pressure" | "air";
+export type IconName =
+    StatusId | "attack" | "guard" | "pressure" | "air" | "health" | "coin" | "deck";
 
 defineProps<{ name: IconName }>();
 
@@ -27,6 +28,19 @@ const PATHS: Record<IconName, { d: string; color: string }> = {
     air: {
         d: "M9 8a6 6 0 1 0 .1 0Zm0 3a3 3 0 0 0-3 3h1.500a1.500 1.500 0 0 1 1.500-1.500ZM17 2a4 4 0 1 0 .1 0Z",
         color: "#bfeadb",
+    },
+    // 救生圈
+    health: {
+        d: "M12 2a10 10 0 1 0 .1 0ZM12 8a4 4 0 1 1-.1 0ZM11 2.500h2v5h-2ZM11 16.500h2v5h-2ZM2.500 11h5v2h-5ZM16.500 11h5v2h-5Z",
+        color: "#ff8a70",
+    },
+    coin: {
+        d: "M12 2a10 10 0 1 0 .1 0ZM12 6c3 0 3.500 3 3.500 5.500 0 2 .5 3 1.500 4.500H7c1-1.500 1.500-2.500 1.500-4.500C8.500 9 9 6 12 6Z",
+        color: "#ffc25e",
+    },
+    deck: {
+        d: "M4 6 14 2l1.500 3.500L7 9v11L4 19ZM9 8h11v14H9ZM11.500 11v2h6v-2Z",
+        color: "#e8cf94",
     },
 };
 </script>

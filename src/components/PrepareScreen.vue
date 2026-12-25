@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { MIN_DECK_SIZE, randomSeed, useBattleStore } from "../stores/battle";
+import { useSceneStore } from "../stores/scene";
 import SunkenCity from "./art/SunkenCity.vue";
 import LanguageSwitch from "./common/LanguageSwitch.vue";
 import DeckEditor from "./prepare/DeckEditor.vue";
 import EncounterPicker from "./prepare/EncounterPicker.vue";
 
 const store = useBattleStore();
+const scenes = useSceneStore();
 const { t: translate } = useI18n();
 
 function readSeed(event: Event): void {
@@ -22,9 +24,19 @@ function readSeed(event: Event): void {
         <header>
             <div>
                 <h1>{{ translate("app.title") }}</h1>
-                <p>{{ translate("app.subtitle") }}</p>
+                <p>{{ translate("title.practice") }}</p>
             </div>
-            <LanguageSwitch />
+            <div class="actions">
+                <button
+                    type="button"
+                    class="brass-button"
+                    data-action="title"
+                    @click="scenes.show('title')"
+                >
+                    {{ translate("prepare.toTitle") }}
+                </button>
+                <LanguageSwitch />
+            </div>
         </header>
         <section class="setup plate">
             <EncounterPicker />
@@ -59,11 +71,11 @@ function readSeed(event: Event): void {
     position: relative;
     display: grid;
     grid-template-columns: clamp(250px, 22vw, 340px) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
     gap: 2vh 2vw;
-    min-height: 100dvh;
+    height: 100dvh;
     padding: 2vh 2vw;
-    align-content: start;
+    overflow: hidden;
 
     > :not(:first-child) {
         position: relative;
@@ -87,11 +99,23 @@ header {
     }
 }
 
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
 .setup {
+    min-height: 0;
     display: flex;
     flex-direction: column;
     gap: 2vh;
     padding: 2vh 16px;
+}
+
+.seed,
+.start {
+    flex: none;
 }
 
 .seed {
@@ -104,6 +128,7 @@ header {
         /* 种子最长 10 位，宽度不足时让按钮换行而不是挤输入框。 */
         flex: 1 0 14ch;
         min-width: 0;
+        min-height: 40px;
         padding: 6px 8px;
         border: 1px solid var(--brass);
         background: #04100f;
@@ -126,6 +151,9 @@ header {
 @media (max-width: 800px) {
     .prepare {
         grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: none;
+        height: auto;
+        min-height: 100dvh;
         padding: 12px;
     }
 }

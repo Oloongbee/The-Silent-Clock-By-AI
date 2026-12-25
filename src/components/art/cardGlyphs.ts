@@ -1,14 +1,6 @@
+import { ring, type Glyph } from "./glyph";
+
 /** 卡牌小插画：坐标系 100 × 64。 */
-export interface Glyph {
-    d: string;
-    tone: "brass" | "glow" | "water" | "iron" | "danger";
-    /** 有值时按描边绘制，值为线宽。 */
-    line?: number;
-}
-
-const ring = (centerX: number, centerY: number, radius: number) =>
-    `M${centerX - radius} ${centerY}a${radius} ${radius} 0 1 0 ${radius * 2} 0a${radius} ${radius} 0 1 0 ${-radius * 2} 0Z`;
-
 export const CARD_GLYPHS: Readonly<Record<string, readonly Glyph[]>> = {
     hook: [
         { d: "M52 2v34c0 24-30 24-30 2l10 8", tone: "brass", line: 6 },
@@ -105,5 +97,66 @@ export const CARD_GLYPHS: Readonly<Record<string, readonly Glyph[]>> = {
             tone: "water",
             line: 3,
         },
+    ],
+    weldTorch: [
+        { d: "M4 54 34 40l8 10-30 12Z", tone: "iron" },
+        { d: "M34 38 54 26l6 8-18 14Z", tone: "brass" },
+        { d: "M58 26 88 8 66 34Z", tone: "danger" },
+        { d: "M60 28 76 18 64 31Z", tone: "glow" },
+        { d: "M74 36l10 6M80 28h14M68 42l4 12M88 20l8 4", tone: "glow", line: 2.5 },
+        { d: "M8 58q-8-20 10-30T36 6", tone: "rust", line: 4 },
+    ],
+    redLine: [
+        { d: "M16 56A38 38 0 0 1 84 56", tone: "iron", line: 6 },
+        { d: "M66 22A38 38 0 0 1 84 56", tone: "danger", line: 9 },
+        { d: "M22 40l8 4M36 25l5 8M50 19v9", tone: "brass", line: 3 },
+        { d: "M46 58 74 24l-20 38Z", tone: "glow" },
+        { d: ring(50, 57, 6), tone: "brass" },
+        { d: "M84 10l-6 8M94 22l-9 4", tone: "danger", line: 3 },
+    ],
+    winch: [
+        { d: "M20 14h8v44h-8ZM72 14h8v44h-8Z", tone: "iron" },
+        { d: "M28 20h44v26H28Z", tone: "rope" },
+        {
+            d: "M34 20l-4 26M42 20l-4 26M50 20l-4 26M58 20l-4 26M66 20l-4 26",
+            tone: "ink",
+            line: 2.5,
+        },
+        { d: "M80 32h10V14", tone: "brass", line: 5 },
+        { d: ring(90, 12, 4), tone: "glow" },
+        { d: "M50 46v10q0 6-6 6", tone: "brass", line: 4 },
+        { d: "M12 58h76", tone: "iron", line: 5 },
+    ],
+    fullHold: [
+        { d: "M12 22h76l-10 38H22Z", tone: "iron" },
+        { d: "M12 22h76", tone: "brass", line: 5 },
+        { d: "M24 4h20v16H24ZM46 8h16v12H46ZM64 2h16v18H64Z", tone: "rope" },
+        { d: "M24 12h20M54 8v12M64 10h16", tone: "ink", line: 2.5 },
+        { d: "M26 36h48M28 48h44", tone: "ink", line: 3 },
+        { d: ring(36, 42, 3) + ring(50, 42, 3) + ring(64, 42, 3), tone: "glow" },
+    ],
+    cutCable: [
+        { d: "M0 20h34l8 6M100 44H64l-6-8", tone: "iron", line: 11 },
+        {
+            d: "M4 20l6-5M14 23l6-6M24 23l6-6M70 47l6-6M80 47l6-6M90 47l6-6",
+            tone: "ink",
+            line: 2.5,
+        },
+        { d: "M42 26l8-6M42 26l10 2M42 26l6 8M58 36l-8 4M58 36l-10-2", tone: "iron", line: 2.5 },
+        { d: "M70 0 34 60l-6-2L62 2Z", tone: "glow" },
+        { d: "M34 60 26 64l2-6Z", tone: "brass" },
+        { d: "M58 14l12-4M36 44l-14 6", tone: "danger", line: 3 },
+    ],
+    splitBoiler: [
+        { d: "M26 58V26q0-18 24-18t24 18v32Z", tone: "rust" },
+        { d: "M26 30h48M26 46h48", tone: "brass", line: 3.5 },
+        { d: "M52 8l-8 16 10 8-10 12 6 14", tone: "ink", line: 5 },
+        { d: "M52 12l-6 12 9 8-9 12 4 10", tone: "glow", line: 2 },
+        {
+            d: "M22 18Q8 16 6 4M78 18q14-2 16-14M20 38Q8 40 4 34M80 38q12 2 16-4",
+            tone: "water",
+            line: 3.5,
+        },
+        { d: "M20 60h60", tone: "iron", line: 5 },
     ],
 };

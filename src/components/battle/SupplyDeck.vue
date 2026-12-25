@@ -70,7 +70,7 @@ const { t: translate } = useI18n();
     font-size: 14px;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .supply {
         flex-direction: row;
         justify-content: flex-start;

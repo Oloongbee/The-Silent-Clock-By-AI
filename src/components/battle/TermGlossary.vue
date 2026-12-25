@@ -14,11 +14,12 @@ const terms = computed(() => {
         if (effect.when === "highPressure") keys.add("terms.highPressure");
         if (effect.kind === "status") keys.add(`statuses.${effect.status}`);
         if (effect.kind === "guard" || effect.kind === "ventAll") keys.add("terms.guard");
+        if (effect.kind === "grantPassive") keys.add("terms.passive");
     }
     if (props.card.exhaust) keys.add("terms.exhaust");
     return [...keys];
 });
-const params = computed(() => ({ at: store.rules.highPressureAt }));
+const params = computed(() => ({ at: store.pressureTerms.at }));
 </script>
 
 <template>
@@ -61,7 +62,7 @@ const params = computed(() => ({ at: store.rules.highPressureAt }));
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .glossary p,
     .glossary.plain {
         display: none;

@@ -11,6 +11,17 @@ const { t: translate } = useI18n();
 
 const ARC = 14;
 
+/** 窄屏上牌多时分两排，否则每张露出的宽度不够手指点。 */
+const STACK_FROM = 8;
+
+function rowSlot(index: number, count: number) {
+    const upperCount = Math.ceil(count / 2);
+    const upper = index < upperCount;
+    const size = upper ? upperCount : count - upperCount;
+    const place = upper ? index : index - upperCount;
+    return { upper, rowOffset: place - (size - 1) / 2, rowGaps: Math.max(size - 1, 1) };
+}
+
 const cards = computed(() => {
     const hand = store.view?.hand ?? [];
     const pressure = store.view?.player.pressure ?? 0;
@@ -18,16 +29,27 @@ const cards = computed(() => {
         const def = store.cardDef(card.defId);
         const key = store.busy ? null : store.unplayableReason(card.uid);
         const lit =
-            pressure + (def?.pressure ?? 0) >= store.rules.highPressureAt &&
+            pressure + (def?.pressure ?? 0) >= store.pressureTerms.at &&
             (def?.effects.some((effect) => effect.when === "highPressure") ?? false);
         const offset = index - (hand.length - 1) / 2;
-        return { ...card, index, offset, lit, reason: key ? translate(key) : null };
+        return {
+            ...card,
+            ...rowSlot(index, hand.length),
+            index,
+            offset,
+            lit,
+            reason: key ? translate(key) : null,
+        };
     });
 });
 
 const gaps = computed(() => Math.max(cards.value.length - 1, 1));
 /** 牌越多、手牌区越窄，露出的部分越小，需要把牌名改为竖排。 */
-const crowd = computed(() => ({ crowded: cards.value.length > 5, packed: cards.value.length > 8 }));
+const crowd = computed(() => ({
+    crowded: cards.value.length > 5,
+    packed: cards.value.length > 8,
+    stacked: cards.value.length >= STACK_FROM,
+}));
 /** 弧线按最外侧的牌归一：两端贴着基线，中间抬高。 */
 const edge = computed(() => Math.max((cards.value.length - 1) / 2, 1));
 const tilt = computed(() => Math.min(4, 22 / Math.max(cards.value.length, 1)));
@@ -63,8 +85,14 @@ function keyboardClick(uid: string, event: MouseEvent): void {
             :class="{
                 selected: play.selectedUid.value === card.uid,
                 dragging: play.drag.value?.moved && play.drag.value.uid === card.uid,
+                upper: crowd.stacked && card.upper,
             }"
-            :style="{ '--offset': card.offset, '--gaps': gaps }"
+            :style="{
+                '--offset': card.offset,
+                '--gaps': gaps,
+                '--row-offset': card.rowOffset,
+                '--row-gaps': card.rowGaps,
+            }"
         >
             <button
                 type="button"
@@ -155,7 +183,7 @@ function keyboardClick(uid: string, event: MouseEvent): void {
 }
 
 @container (max-width: 520px) {
-    .crowded .slot:not(.selected, :hover) {
+    .crowded .slot:not(.selected, .upper, :hover) {
         :deep(.name) {
             position: absolute;
             top: calc(5px + 5.8em);
@@ -181,7 +209,7 @@ function keyboardClick(uid: string, event: MouseEvent): void {
 }
 
 @container (max-width: 640px) {
-    .packed .slot:not(.selected, :hover) {
+    .packed .slot:not(.selected, .upper, :hover) {
         :deep(.name) {
             position: absolute;
             top: calc(5px + 5.8em);
@@ -202,6 +230,29 @@ function keyboardClick(uid: string, event: MouseEvent): void {
 
         :deep(.reason) {
             left: 2.2em;
+        }
+    }
+}
+
+/* 上排只露出顶部，牌名要留在横排的原位；断点与上面 640px 的手牌区宽度对应。 */
+@media (max-width: 660px) {
+    .stacked {
+        --step: 58px;
+        height: calc(var(--card-w) * 1.54 + 24px + var(--step));
+
+        .slot {
+            left: calc(
+                50% - var(--card-w) / 2 + var(--row-offset) *
+                    min(var(--card-w) * 0.94, (100% - var(--card-w)) / var(--row-gaps))
+            );
+        }
+
+        .upper {
+            bottom: calc(var(--card-w) * 0.09 + 4px + var(--step));
+        }
+
+        .slot:not(.selected, .dragging) .fan {
+            transform: none;
         }
     }
 }

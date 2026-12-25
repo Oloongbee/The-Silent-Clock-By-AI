@@ -1,28 +1,18 @@
 <script setup lang="ts">
-import { CARD_GLYPHS, type Glyph } from "./cardGlyphs";
+import { computed } from "vue";
+import { CARD_GLYPHS } from "./cardGlyphs";
+import GlyphShapes from "./GlyphShapes.vue";
 
-defineProps<{ cardId: string }>();
+const props = defineProps<{ cardId: string }>();
 
-const TONES: Record<Glyph["tone"], string> = {
-    brass: "#c99c58",
-    glow: "#ffd58a",
-    water: "#7dc0ad",
-    iron: "#98a296",
-    danger: "#ff8a63",
-};
+/** 强化版沿用原版插画。 */
+const shapes = computed(
+    () => CARD_GLYPHS[props.cardId] ?? CARD_GLYPHS[props.cardId.replace(/Plus$/, "")] ?? []
+);
 </script>
 
 <template>
     <svg viewBox="0 0 100 64" aria-hidden="true" focusable="false">
-        <path
-            v-for="(shape, index) in CARD_GLYPHS[cardId] ?? []"
-            :key="index"
-            :d="shape.d"
-            :fill="shape.line ? 'none' : TONES[shape.tone]"
-            :stroke="shape.line ? TONES[shape.tone] : 'none'"
-            :stroke-width="shape.line"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        />
+        <GlyphShapes :shapes="shapes" />
     </svg>
 </template>

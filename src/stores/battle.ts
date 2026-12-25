@@ -1,5 +1,5 @@
 import { defineStore } from "pinia";
-import { ref, shallowRef } from "vue";
+import { computed, ref, shallowRef } from "vue";
 import { CONTENT, STARTER_DECK } from "../content";
 import {
     canPlayCard,
@@ -10,11 +10,21 @@ import {
     RULES,
     step,
 } from "../engine";
-import type { BattleEvent, BattleState, Command, IntentPreview, StepResult } from "../engine/types";
+import type {
+    BattleEvent,
+    BattleSetup,
+    BattleState,
+    Command,
+    IntentPreview,
+    StepResult,
+} from "../engine/types";
+import { cardDef, cardIds, encounterDef, encounterIds } from "./library";
 import { applyEvent, openingView } from "./playback";
 import { NOTICE_DURATION, pauseFor } from "./timings";
 
-export type Scene = "prepare" | "battle";
+export type BattleScene = "prepare" | "battle";
+/** practice 是练习场的单场战斗，可以重开；run 由整局启动，结果要交回整局。 */
+export type BattleMode = "practice" | "run";
 export const MIN_DECK_SIZE = 10;
 export const MAX_COPIES = 9;
 
@@ -34,7 +44,10 @@ export function randomSeed(): number {
 }
 
 export const useBattleStore = defineStore("battle", () => {
-    const scene = ref<Scene>("prepare");
+    const scene = ref<BattleScene>("prepare");
+    const mode = ref<BattleMode>("practice");
+    /** 遗物带来的持续效果，它们由遗物栏展示。 */
+    const relicPassives = shallowRef<readonly string[]>([]);
     const encounterId = ref("twinEels");
     const deck = ref<string[]>([...STARTER_DECK]);
     const seed = ref(randomSeed());
@@ -49,6 +62,22 @@ export const useBattleStore = defineStore("battle", () => {
     const battleId = ref(0);
     /** 只在回合开始和播放结束时重算：引擎按“回合结束前”推算，对播放到一半的状态重算会把衰减扣两次。 */
     const intents = shallowRef<Readonly<Record<string, IntentPreview>>>({});
+
+    const cardPassives = computed(() =>
+        (view.value?.player.passives ?? []).filter(
+            (passive) => !relicPassives.value.includes(passive.defId)
+        )
+    );
+    /** 压力表和术语说明用的数值；eased 不为 null 时，下一次爆压只失去这么多。 */
+    const pressureTerms = computed(() => {
+        const player = view.value?.player;
+        return {
+            at: player?.highPressureAt ?? RULES.highPressureAt,
+            loss: RULES.burstHpLoss,
+            after: RULES.pressureAfterBurst,
+            eased: player?.nextBurstLoss ?? null,
+        };
+    });
 
     function refreshIntents(state: BattleState): void {
         const alive = state.enemies.filter((enemy) => enemy.hp > 0 && state.phase === "player");
@@ -115,16 +144,26 @@ export const useBattleStore = defineStore("battle", () => {
         noticeTimer = setTimeout(() => (notice.value = null), NOTICE_DURATION);
     }
 
-    function startBattle(): Promise<void> {
+    function openBattle(nextMode: BattleMode, setup: BattleSetup): Promise<void> {
         cancelPlayback();
-        const result = createBattle(CONTENT, {
+        const result = createBattle(CONTENT, setup);
+        mode.value = nextMode;
+        relicPassives.value = setup.passives ?? [];
+        battleId.value += 1;
+        scene.value = "battle";
+        return play(result, openingView(result.state, result.events));
+    }
+
+    function startBattle(): Promise<void> {
+        return openBattle("practice", {
             encounterId: encounterId.value,
             deck: [...deck.value],
             seed: seed.value,
         });
-        battleId.value += 1;
-        scene.value = "battle";
-        return play(result, openingView(result.state, result.events));
+    }
+
+    function startRunBattle(setup: BattleSetup): Promise<void> {
+        return openBattle("run", setup);
     }
 
     function playAgain(): Promise<void> {
@@ -171,11 +210,6 @@ export const useBattleStore = defineStore("battle", () => {
         deck.value = [...STARTER_DECK];
     }
 
-    /** 界面层不直接依赖内容表和引擎实现，查询都从这里走。 */
-    const cardDef = (cardId: string) => CONTENT.cards[cardId];
-    const encounterDef = (encounterKey: string) => CONTENT.encounters[encounterKey];
-    const cardIds = () => Object.keys(CONTENT.cards);
-    const encounterIds = () => Object.keys(CONTENT.encounters);
     const intentOf = (enemyUid: string) => intents.value[enemyUid] ?? null;
     const damagePreview = (cardUid: string, targetUid?: string) =>
         view.value ? previewCardDamage(CONTENT, view.value, cardUid, targetUid) : null;
@@ -183,7 +217,6 @@ export const useBattleStore = defineStore("battle", () => {
         view.value ? canPlayCard(CONTENT, view.value, cardUid) : null;
 
     return {
-        rules: RULES,
         cardDef,
         encounterDef,
         cardIds,
@@ -192,6 +225,9 @@ export const useBattleStore = defineStore("battle", () => {
         damagePreview,
         unplayableReason,
         scene,
+        mode,
+        cardPassives,
+        pressureTerms,
         encounterId,
         deck,
         seed,
@@ -204,6 +240,7 @@ export const useBattleStore = defineStore("battle", () => {
         notice,
         battleId,
         startBattle,
+        startRunBattle,
         playAgain,
         leaveBattle,
         dispatch,

@@ -1,10 +1,20 @@
-import { changePressure, drawCards, isOver, reportStatusDecay, resolveEffects } from "./effects";
+import {
+    addPassive,
+    changePressure,
+    drawCards,
+    isOver,
+    reportStatusDecay,
+    resolveEffects,
+    settleTriggers,
+    startResolution,
+    trigger,
+} from "./effects";
 import type { Resolution } from "./effects";
 import { GameError } from "./errors";
 import { canPlayCard } from "./preview";
 import { shuffle } from "./rng";
 import { RULES } from "./rules";
-import { cardDef, cloneState, decayStatuses, emptyStatuses, enemyDef } from "./state";
+import { cardDef, cloneState, decayStatuses, emptyStatuses, enemyDef, passiveDef } from "./state";
 import { PLAYER_UID } from "./types";
 import type {
     BattleSetup,
@@ -14,6 +24,7 @@ import type {
     ContentDb,
     EnemyState,
     PlayerState,
+    PressureRules,
     StepResult,
 } from "./types";
 
@@ -24,7 +35,13 @@ function finish(run: Resolution): StepResult {
     return { state: run.state, events: run.events };
 }
 
-/** 建立对局并完成第一回合的抽牌。 */
+const DEFAULT_PRESSURE_RULES: PressureRules = {
+    limit: RULES.pressureLimit,
+    highAt: RULES.highPressureAt,
+    decayPerTurn: RULES.pressureDecayPerTurn,
+};
+
+/** 建立对局，完成第一回合的抽牌和开战时的持续效果。 */
 export function createBattle(content: ContentDb, setup: BattleSetup): StepResult {
     const encounter = content.encounters[setup.encounterId];
     if (!encounter) throw new Error(`unknown encounter: ${setup.encounterId}`);
@@ -47,6 +64,7 @@ export function createBattle(content: ContentDb, setup: BattleSetup): StepResult
     }));
     const shuffled = shuffle(cards, setup.seed >>> 0);
     const maxHp = setup.maxHp ?? RULES.playerMaxHp;
+    const pressureRules = setup.pressureRules ?? DEFAULT_PRESSURE_RULES;
 
     const state: BattleState = {
         encounterId: setup.encounterId,
@@ -59,8 +77,12 @@ export function createBattle(content: ContentDb, setup: BattleSetup): StepResult
             guard: 0,
             air: RULES.airPerTurn,
             airPerTurn: RULES.airPerTurn,
-            pressure: 0,
-            pressureLimit: RULES.pressureLimit,
+            pressure: Math.min(setup.pressure ?? 0, pressureRules.limit),
+            pressureLimit: pressureRules.limit,
+            highPressureAt: pressureRules.highAt,
+            pressureDecayPerTurn: pressureRules.decayPerTurn,
+            nextBurstLoss: setup.firstBurstLoss ?? null,
+            passives: [],
             statuses: emptyStatuses(),
         },
         enemies,
@@ -69,8 +91,16 @@ export function createBattle(content: ContentDb, setup: BattleSetup): StepResult
         discardPile: [],
         exhaustPile: [],
     };
-    const run: Resolution = { content, state, events: [{ type: "turnStarted", turn: 1 }] };
+    for (const passiveId of setup.passives ?? []) {
+        addPassive(state.player, passiveDef(content, passiveId).id);
+    }
+    const run = startResolution(content, state);
+    run.events.push({ type: "turnStarted", turn: 1 });
     drawCards(run, RULES.drawPerTurn);
+    trigger(run, "battleStart");
+    settleTriggers(run);
+    trigger(run, "turnStart");
+    settleTriggers(run);
     return finish(run);
 }
 
@@ -95,7 +125,7 @@ function playCard(
     validateTarget(original, def, targetUid);
 
     const state = cloneState(original);
-    const run: Resolution = { content, state, events: [] };
+    const run = startResolution(content, state);
     const card = { ...held };
     const chosen =
         def.targeting === "chosen"
@@ -110,6 +140,7 @@ function playCard(
         { type: "airChanged", air: state.player.air }
     );
     changePressure(run, def.pressure);
+    settleTriggers(run);
     resolveEffects(run, def.effects, { source: null, chosen });
 
     if (def.exhaust) {
@@ -150,7 +181,7 @@ function takeEnemyTurn(run: Resolution, enemy: EnemyState): void {
 function endTurn(content: ContentDb, original: BattleState): StepResult {
     if (original.phase !== "player") throw new GameError("errors.battleOver");
     const state = cloneState(original);
-    const run: Resolution = { content, state, events: [] };
+    const run = startResolution(content, state);
     const { player } = state;
 
     for (const card of state.hand) {
@@ -160,7 +191,7 @@ function endTurn(content: ContentDb, original: BattleState): StepResult {
     state.hand = [];
     player.air = 0;
     run.events.push({ type: "airChanged", air: 0 });
-    changePressure(run, -RULES.pressureDecayPerTurn);
+    changePressure(run, -player.pressureDecayPerTurn);
     decayUnit(run, player);
 
     for (const enemy of state.enemies) {
@@ -177,6 +208,8 @@ function endTurn(content: ContentDb, original: BattleState): StepResult {
             { type: "airChanged", air: player.air }
         );
         drawCards(run, RULES.drawPerTurn);
+        trigger(run, "turnStart");
+        settleTriggers(run);
     }
     return finish(run);
 }

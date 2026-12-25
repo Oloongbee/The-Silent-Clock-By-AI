@@ -25,6 +25,8 @@ const { t: translate, locale } = useI18n();
     display: flex;
 
     button {
+        min-width: 40px;
+        min-height: 40px;
         padding: 3px 8px;
         border: 1px solid var(--brass-lo);
         background: var(--plate);

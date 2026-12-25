@@ -1,8 +1,10 @@
 import type { CardDef } from "../engine";
+import { upgradesOf } from "./upgrades";
 
 const DEFINITIONS: readonly CardDef[] = [
     {
         id: "hook",
+        rarity: "starter",
         type: "attack",
         cost: 1,
         pressure: 1,
@@ -11,6 +13,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "brace",
+        rarity: "starter",
         type: "skill",
         cost: 1,
         pressure: 0,
@@ -19,6 +22,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "exhale",
+        rarity: "common",
         type: "skill",
         cost: 0,
         pressure: -3,
@@ -27,6 +31,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "anchorDrop",
+        rarity: "uncommon",
         type: "attack",
         cost: 2,
         pressure: 3,
@@ -35,6 +40,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "prySeam",
+        rarity: "common",
         type: "attack",
         cost: 1,
         pressure: 1,
@@ -46,6 +52,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "rivetBurst",
+        rarity: "common",
         type: "attack",
         cost: 1,
         pressure: 2,
@@ -54,6 +61,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "dragnet",
+        rarity: "common",
         type: "attack",
         cost: 1,
         pressure: 1,
@@ -62,6 +70,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "sealPlate",
+        rarity: "common",
         type: "skill",
         cost: 2,
         pressure: 0,
@@ -73,6 +82,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "puncture",
+        rarity: "common",
         type: "device",
         cost: 1,
         pressure: 1,
@@ -81,6 +91,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "ballast",
+        rarity: "uncommon",
         type: "device",
         cost: 0,
         pressure: 3,
@@ -92,6 +103,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "ventValve",
+        rarity: "common",
         type: "device",
         cost: 1,
         pressure: 0,
@@ -100,6 +112,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "brine",
+        rarity: "common",
         type: "skill",
         cost: 1,
         pressure: 0,
@@ -108,6 +121,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "deepBreath",
+        rarity: "uncommon",
         type: "skill",
         cost: 1,
         pressure: 1,
@@ -116,6 +130,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "implode",
+        rarity: "rare",
         type: "attack",
         cost: 2,
         pressure: 4,
@@ -124,6 +139,7 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "thickGlass",
+        rarity: "uncommon",
         type: "device",
         cost: 1,
         pressure: 0,
@@ -133,14 +149,85 @@ const DEFINITIONS: readonly CardDef[] = [
     },
     {
         id: "bellToll",
+        rarity: "rare",
         type: "attack",
         cost: 2,
         pressure: 2,
         targeting: "chosen",
-        effects: [{ kind: "damage", target: "chosen", amount: { perPressure: 3 } }],
+        effects: [{ kind: "damage", target: "chosen", amount: { perPressure: 4 } }],
+    },
+    {
+        id: "weldTorch",
+        rarity: "common",
+        type: "attack",
+        cost: 1,
+        pressure: 2,
+        targeting: "chosen",
+        effects: [
+            { kind: "damage", target: "chosen", amount: 6 },
+            { kind: "status", target: "chosen", status: "crack", stacks: 2, when: "highPressure" },
+        ],
+    },
+    {
+        id: "redLine",
+        rarity: "common",
+        type: "attack",
+        cost: 0,
+        pressure: 2,
+        targeting: "chosen",
+        effects: [
+            { kind: "damage", target: "chosen", amount: 4 },
+            { kind: "damage", target: "chosen", amount: 4, when: "highPressure" },
+        ],
+    },
+    {
+        id: "winch",
+        rarity: "uncommon",
+        type: "device",
+        cost: 1,
+        pressure: 2,
+        targeting: "none",
+        effects: [
+            { kind: "draw", count: 2 },
+            { kind: "gainAir", amount: 1, when: "highPressure" },
+        ],
+    },
+    {
+        id: "fullHold",
+        rarity: "uncommon",
+        type: "skill",
+        cost: 2,
+        pressure: 1,
+        targeting: "none",
+        effects: [
+            { kind: "guard", target: "self", amount: 9 },
+            { kind: "guard", target: "self", amount: 6, when: "highPressure" },
+        ],
+    },
+    {
+        id: "cutCable",
+        rarity: "rare",
+        type: "attack",
+        cost: 3,
+        pressure: 4,
+        targeting: "chosen",
+        effects: [
+            { kind: "damage", target: "chosen", amount: 30 },
+            { kind: "draw", count: 1, when: "highPressure" },
+        ],
+    },
+    {
+        id: "splitBoiler",
+        rarity: "rare",
+        type: "device",
+        cost: 1,
+        pressure: 0,
+        targeting: "none",
+        effects: [{ kind: "grantPassive", passiveId: "splitBoiler" }],
+        exhaust: true,
     },
 ];
 
 export const CARDS: Readonly<Record<string, CardDef>> = Object.fromEntries(
-    DEFINITIONS.map((card) => [card.id, card])
+    [...DEFINITIONS, ...upgradesOf(DEFINITIONS)].map((card) => [card.id, card])
 );

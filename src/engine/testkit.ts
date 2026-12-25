@@ -8,6 +8,7 @@ import type {
     EnemyDef,
     EnemyState,
     MoveDef,
+    PassiveDef,
     StepResult,
 } from "./types";
 
@@ -19,6 +20,7 @@ export function card(
     const chosen = effects.some((effect) => "target" in effect && effect.target === "chosen");
     return {
         id: cardId,
+        rarity: "common",
         type: "skill",
         cost: 1,
         pressure: 0,
@@ -32,11 +34,13 @@ export function content(
     cards: readonly CardDef[],
     moves: readonly MoveDef[] = [{ id: "wait", effects: [] }],
     enemyCount = 1,
-    maxHp = 100
+    maxHp = 100,
+    passives: readonly PassiveDef[] = []
 ): ContentDb {
     const dummy: EnemyDef = { id: "dummy", maxHp, moves };
     const all = [card("filler", []), ...cards];
     return {
+        passives: Object.fromEntries(passives.map((def) => [def.id, def])),
         cards: Object.fromEntries(all.map((def) => [def.id, def])),
         enemies: { dummy },
         encounters: {

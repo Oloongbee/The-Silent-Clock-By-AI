@@ -2,6 +2,8 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBattleStore } from "../stores/battle";
+import { regionId } from "../stores/library";
+import { useRunStore } from "../stores/run";
 import SunkenCity from "./art/SunkenCity.vue";
 import BattleHeader from "./battle/BattleHeader.vue";
 import DepthShade from "./battle/DepthShade.vue";
@@ -17,18 +19,25 @@ import TurnDeck from "./battle/TurnDeck.vue";
 import { useBattleFx } from "./composables/useBattleFx";
 import { useCardPlay } from "./composables/useCardPlay";
 import { useEnemyRows } from "./composables/useEnemyRows";
+import StatusBar from "./run/StatusBar.vue";
 
 type Pile = "drawPile" | "discardPile" | "exhaustPile";
 
 const store = useBattleStore();
+const runs = useRunStore();
 const { t: translate } = useI18n();
 
 const openPile = ref<Pile | null>(null);
+const deckOpen = ref(false);
+/** 练习场的战斗不属于任何区域，用默认背景。 */
+const region = computed(() =>
+    store.mode === "run" && runs.run ? regionId(runs.run.regionIndex) : undefined
+);
 const view = computed(() => store.view);
 const result = computed(() =>
     !store.busy && view.value?.phase !== "player" ? view.value?.phase : null
 );
-const play = useCardPlay(() => openPile.value !== null || result.value != null);
+const play = useCardPlay(() => openPile.value !== null || deckOpen.value || result.value != null);
 const fx = useBattleFx();
 const enemies = useEnemyRows(play);
 
@@ -50,14 +59,27 @@ const ghost = computed(() => {
 
 <template>
     <main v-if="view" class="battle">
-        <SunkenCity />
+        <SunkenCity :region-id="region" />
         <DepthShade :depth="depth" :bursts="fx.bursts.value" />
-        <BattleHeader class="head" />
+        <StatusBar
+            v-if="store.mode === 'run'"
+            v-model:deck-open="deckOpen"
+            class="head"
+            :flashes="fx.flashes"
+        >
+            <div class="bout">
+                <h1>{{ translate(`encounters.${view.encounterId}.name`) }}</h1>
+                <span>{{ translate("battle.turn", { turn: view.turn }) }}</span>
+            </div>
+        </StatusBar>
+        <BattleHeader v-else class="head" />
         <PlayerView
             class="player-area"
             :player="view.player"
             :hit="fx.hits.player ?? 0"
             :floaters="fx.floatersFor()"
+            :passives="store.cardPassives"
+            :flashes="fx.flashes"
         />
         <section class="enemies">
             <EnemyView
@@ -173,11 +195,26 @@ const ghost = computed(() => {
     padding: 0 12px 12px 0;
 }
 
+.bout {
+    line-height: 1.3;
+
+    h1 {
+        font-size: 19px;
+        color: var(--brass-hi);
+        white-space: nowrap;
+    }
+
+    span {
+        font-size: 13px;
+    }
+}
+
+/* 叠在玩家立绘上半部，不占布局空间。 */
 .terms {
-    position: absolute;
+    grid-area: player;
+    align-self: start;
     z-index: 7;
-    left: 12px;
-    top: 52px;
+    margin-left: 12px;
 }
 
 .notice {
@@ -195,7 +232,7 @@ const ghost = computed(() => {
     pointer-events: none;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .battle {
         --card-w: 108px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -231,8 +268,13 @@ const ghost = computed(() => {
     }
 
     .terms {
-        left: 6px;
-        right: 6px;
+        grid-area: enemies;
+        /* 让开敌人意图：意图最多两行，选目标时必须看得到。 */
+        margin: 64px 6px 0;
+    }
+
+    .bout h1 {
+        font-size: 16px;
     }
 }
 </style>

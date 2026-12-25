@@ -9,6 +9,8 @@ const props = defineProps<{ pressure: number; limit: number; ghost: number | nul
 const store = useBattleStore();
 const { t: translate } = useI18n();
 
+const terms = computed(() => store.pressureTerms);
+
 const SWEEP = 270;
 /** 超过上限时指针最多再走这么多格。 */
 const OVERSHOOT = 1.2;
@@ -35,22 +37,19 @@ const ticks = computed(() =>
     }))
 );
 const rivets = Array.from({ length: 8 }, (_, index) => point(index * 45, 91));
-const high = computed(() => props.pressure >= store.rules.highPressureAt);
+const high = computed(() => props.pressure >= terms.value.at);
 const danger = computed(() => props.pressure >= props.limit - 2);
 const bursting = computed(() => props.ghost !== null && props.ghost > props.limit);
-const terms = computed(() => ({
-    at: store.rules.highPressureAt,
-    loss: store.rules.burstHpLoss,
-    after: store.rules.pressureAfterBurst,
-}));
+const burstText = computed(() => {
+    const { eased } = terms.value;
+    if (eased === null) return translate("terms.burst.text", { ...terms.value });
+    return translate("terms.burst.eased", { ...terms.value, eased });
+});
 </script>
 
 <template>
     <section class="gauge" :class="{ danger: danger || bursting }">
-        <HintTip
-            :title="translate('terms.burst.name')"
-            :text="translate('terms.burst.text', terms)"
-        >
+        <HintTip :title="translate('terms.burst.name')" :text="burstText">
             <svg
                 viewBox="0 0 200 200"
                 role="meter"
@@ -73,7 +72,7 @@ const terms = computed(() => ({
                 </g>
                 <path :d="arc(0, limit, 73)" fill="none" stroke="#4f8f7c" stroke-width="8" />
                 <path
-                    :d="arc(store.rules.highPressureAt, limit, 73)"
+                    :d="arc(Math.min(terms.at, limit), limit, 73)"
                     fill="none"
                     stroke="#d8602f"
                     stroke-width="8"
@@ -133,7 +132,7 @@ const terms = computed(() => ({
             <span>{{ translate("battle.limit", { limit }) }}</span>
             <HintTip
                 :title="translate('terms.highPressure.name')"
-                :text="translate('terms.highPressure.text', terms)"
+                :text="translate('terms.highPressure.text', { at: terms.at })"
             >
                 <span class="badge" :class="{ on: high }">
                     {{
@@ -263,7 +262,7 @@ const terms = computed(() => ({
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     .gauge {
         flex-direction: row;
 

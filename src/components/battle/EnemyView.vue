@@ -3,6 +3,7 @@ import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { EnemyState, IntentPreview } from "../../engine/types";
 import EnemyArt from "../art/EnemyArt.vue";
+import { bulkOf } from "../art/enemyBulk";
 import type { Floater } from "../composables/useBattleFx";
 import FloatingNumbers from "./FloatingNumbers.vue";
 import IntentBadge from "./IntentBadge.vue";
@@ -21,6 +22,7 @@ const props = defineProps<{
 defineEmits<{ choose: []; aim: [] }>();
 
 const { t: translate } = useI18n();
+const bulk = computed(() => bulkOf(props.enemy.defId));
 const dead = computed(() => props.enemy.hp <= 0);
 const forecastText = computed(() => {
     const { forecast } = props;
@@ -34,7 +36,12 @@ const parity = (count: number) => (count === 0 ? "" : count % 2 ? "odd" : "even"
 </script>
 
 <template>
-    <article class="enemy" :class="{ aimed, targetable, dead }" :data-enemy-uid="enemy.uid">
+    <article
+        class="enemy"
+        :class="{ aimed, targetable, dead }"
+        :style="{ '--wide': bulk.wide, '--tall': bulk.tall }"
+        :data-enemy-uid="enemy.uid"
+    >
         <div class="intent-slot">
             <IntentBadge v-if="intent && !dead" :intent="intent" />
         </div>
@@ -50,7 +57,7 @@ const parity = (count: number) => (count === 0 ? "" : count % 2 ? "odd" : "even"
         >
             <span class="lunge" :class="parity(lunge)">
                 <span class="shake" :class="parity(hit)">
-                    <EnemyArt :enemy-id="enemy.defId" />
+                    <EnemyArt :enemy-id="enemy.defId" preserveAspectRatio="xMidYMax meet" />
                 </span>
             </span>
             <span v-if="forecast && !dead" class="forecast">{{ forecastText }}</span>
@@ -74,7 +81,7 @@ const parity = (count: number) => (count === 0 ? "" : count % 2 ? "odd" : "even"
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto minmax(0, 1fr) auto;
     justify-items: center;
-    flex: 0 1 300px;
+    flex: 0 1 calc(300px * var(--wide));
     min-width: 0;
     height: 100%;
 }
@@ -110,7 +117,8 @@ const parity = (count: number) => (count === 0 ? "" : count % 2 ? "odd" : "even"
 
 .lunge,
 .shake {
-    display: block;
+    display: flex;
+    align-items: flex-end;
     width: 100%;
     height: 100%;
 }
@@ -118,7 +126,7 @@ const parity = (count: number) => (count === 0 ? "" : count % 2 ? "odd" : "even"
 .shake svg {
     display: block;
     width: 100%;
-    height: 100%;
+    height: calc(100% * var(--tall));
     transition:
         transform 0.55s ease-in,
         opacity 0.55s ease-in;

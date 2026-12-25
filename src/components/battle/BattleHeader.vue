@@ -71,7 +71,7 @@ button {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 900px) {
     header {
         padding: 4px 8px;
     }

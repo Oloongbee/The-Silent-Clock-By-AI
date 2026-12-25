@@ -15,7 +15,8 @@
         "lint": "eslint .",
         "format": "prettier --write .",
         "test": "vitest run",
-        "sim": "tsx sim/run.ts"
+        "sim": "tsx sim/run.ts",
+        "sim:campaign": "tsx sim/run-campaign.ts"
     },
     "dependencies": {
         "pinia": "4.1.1",

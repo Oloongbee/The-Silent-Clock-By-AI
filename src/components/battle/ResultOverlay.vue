@@ -2,13 +2,15 @@
 import { onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useBattleStore } from "../../stores/battle";
+import { useRunStore } from "../../stores/run";
 
 defineProps<{ won: boolean }>();
 const store = useBattleStore();
+const runs = useRunStore();
 const { t: translate } = useI18n();
-const again = ref<HTMLButtonElement | null>(null);
+const main = ref<HTMLButtonElement | null>(null);
 
-onMounted(() => again.value?.focus());
+onMounted(() => main.value?.focus());
 </script>
 
 <template>
@@ -16,10 +18,23 @@ onMounted(() => again.value?.focus());
         <div class="panel plate" :class="{ won }">
             <h2 id="result-title">{{ translate(won ? "result.won" : "result.lost") }}</h2>
             <p>{{ translate(won ? "result.wonText" : "result.lostText") }}</p>
-            <p class="seed">{{ translate("battle.seed", { seed: store.seed }) }}</p>
-            <div>
+            <p v-if="store.mode === 'practice'" class="seed">
+                {{ translate("battle.seed", { seed: store.seed }) }}
+            </p>
+            <div v-if="store.mode === 'run'">
                 <button
-                    ref="again"
+                    ref="main"
+                    type="button"
+                    class="brass-button primary"
+                    data-action="proceed"
+                    @click="runs.finishBattle()"
+                >
+                    {{ translate("result.proceed") }}
+                </button>
+            </div>
+            <div v-else>
+                <button
+                    ref="main"
                     type="button"
                     class="brass-button primary"
                     @click="store.playAgain()"

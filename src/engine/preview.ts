@@ -5,12 +5,11 @@ import {
     isHighPressureValue,
     shiftPressure,
 } from "./damage";
-import { RULES } from "./rules";
 import { cardDef, enemyDef } from "./state";
 import type { BattleState, ContentDb, EnemyState, IntentPreview, MoveDef } from "./types";
 
 export function isHighPressure(state: BattleState): boolean {
-    return isHighPressureValue(state.player.pressure);
+    return isHighPressureValue(state.player.pressure, state.player.highPressureAt);
 }
 
 /** 不能打出时返回原因的 message key，可以打出时返回 null。 */
@@ -53,6 +52,7 @@ export function previewCardDamage(
     const def = cardDef(content, card.defId);
     const target = state.enemies.find((enemy) => enemy.uid === targetUid);
 
+    const highAt = state.player.highPressureAt;
     let limit = state.player.pressureLimit;
     let pressure = shiftPressure(state.player.pressure, def.pressure, limit).final;
     let rust = state.player.statuses.rust;
@@ -60,11 +60,11 @@ export function previewCardDamage(
     const hits: Hits[] = [];
 
     for (const effect of def.effects) {
-        if (!isEffectActive(effect, pressure)) continue;
+        if (!isEffectActive(effect, pressure, highAt)) continue;
         const onEnemy =
             "target" in effect && (effect.target === "chosen" || effect.target === "allEnemies");
         if (effect.kind === "damage" && onEnemy) {
-            const amount = attackDamage(attackBase(effect, pressure), rust, crack);
+            const amount = attackDamage(attackBase(effect, pressure, highAt), rust, crack);
             hits.push({ amount, times: effect.times ?? 1 });
         } else if (effect.kind === "status") {
             if (onEnemy && effect.status === "crack" && target) crack += effect.stacks;
@@ -96,13 +96,13 @@ export function previewIntent(
     if (!acting) throw new Error(`unknown enemy uid: ${enemyUid}`);
 
     // 按敌人实际行动时的局面推算：水压已回落、玩家已减层，排在前面的敌人已经出手。
-    const limit = state.player.pressureLimit;
-    let pressure = Math.max(0, state.player.pressure - RULES.pressureDecayPerTurn);
+    const { pressureLimit: limit, highPressureAt: highAt } = state.player;
+    let pressure = Math.max(0, state.player.pressure - state.player.pressureDecayPerTurn);
     let crack = Math.max(0, state.player.statuses.crack - 1);
     for (const earlier of state.enemies.slice(0, index)) {
         if (earlier.hp <= 0) continue;
         for (const effect of currentMove(content, earlier).effects) {
-            if (!isEffectActive(effect, pressure)) continue;
+            if (!isEffectActive(effect, pressure, highAt)) continue;
             if (effect.kind === "pressure") {
                 pressure = shiftPressure(pressure, effect.amount, limit).final;
             } else if (effect.kind === "status" && effect.target === "player") {
@@ -116,9 +116,9 @@ export function previewIntent(
     const hits: Hits[] = [];
     let rust = acting.statuses.rust;
     for (const effect of move.effects) {
-        if (!isEffectActive(effect, pressure)) continue;
+        if (!isEffectActive(effect, pressure, highAt)) continue;
         if (effect.kind === "damage" && effect.target === "player") {
-            const amount = attackDamage(attackBase(effect, pressure), rust, crack);
+            const amount = attackDamage(attackBase(effect, pressure, highAt), rust, crack);
             hits.push({ amount, times: effect.times ?? 1 });
         } else if (effect.kind === "guard" && effect.target === "self") {
             preview.guard = (preview.guard ?? 0) + effect.amount;

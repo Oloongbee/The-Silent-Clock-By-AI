@@ -57,6 +57,7 @@ button:disabled {
 }
 
 .brass-button {
+    min-height: 40px;
     padding: 0.45em 1em;
     border: 2px solid var(--brass);
     border-radius: 2px;

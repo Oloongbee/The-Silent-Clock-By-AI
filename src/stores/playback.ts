@@ -89,13 +89,23 @@ export function applyEvent(
             if (target) target.hp = 0;
             break;
         }
+        case "passiveGranted":
+            view.player.passives = [...view.player.passives, { ...event.passive }];
+            break;
+        case "passiveTriggered":
+            view.player.passives = view.player.passives.map((passive) =>
+                passive.uid === event.passive.uid ? { ...event.passive } : passive
+            );
+            break;
+        case "pressureBurst":
+            // 扣血由紧随其后的 damaged 事件完成；减伤只管第一次爆压。
+            view.player.nextBurstLoss = null;
+            break;
         case "battleEnded":
             view.phase = event.result;
             // 战斗在敌方回合中途结束时没有 turnStarted。
             revealMoves(view, final);
             break;
-        // 爆压的扣血由紧随其后的 damaged 事件完成。
-        case "pressureBurst":
         case "enemyActed":
             break;
     }

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import { useBattleStore } from "../../stores/battle";
+import { cardDef } from "../../stores/library";
 import CardArt from "../art/CardArt.vue";
+import { useGameText } from "../composables/useGameText";
+import RarityMark from "./RarityMark.vue";
 
 const props = defineProps<{
     cardId: string;
@@ -12,10 +14,13 @@ const props = defineProps<{
     hotkey?: string;
 }>();
 
-const store = useBattleStore();
 const { t: translate } = useI18n();
+const { cardName, cardText } = useGameText();
 
-const def = computed(() => store.cardDef(props.cardId));
+const def = computed(() => cardDef(props.cardId));
+const upgraded = computed(() => def.value?.upgradeOf !== undefined);
+/** 名称可能被截断，“+”单独放一格才不会跟着消失。 */
+const label = computed(() => cardName(def.value?.upgradeOf ?? props.cardId));
 /** 铜牌的外形和箭头都随升降变化，不只靠颜色区分。 */
 const gauge = computed(() => {
     const value = def.value?.pressure ?? 0;
@@ -26,7 +31,7 @@ const gauge = computed(() => {
 </script>
 
 <template>
-    <span v-if="def" class="face" :class="[def.type, { dimmed, lit }]">
+    <span v-if="def" class="face" :class="[def.type, { dimmed, lit, upgraded }]">
         <span class="inner">
             <span class="cost">
                 <span class="visually-hidden">{{
@@ -40,10 +45,17 @@ const gauge = computed(() => {
                 }}</span>
                 <span aria-hidden="true">{{ gauge.mark }}{{ gauge.size }}</span>
             </span>
-            <span class="name">{{ translate(`cards.${cardId}.name`) }}</span>
+            <span class="name"
+                ><span class="label">{{ label }}</span
+                ><span v-if="upgraded" class="plus">+</span></span
+            >
             <span class="art"><CardArt :card-id="cardId" /></span>
-            <span class="text">{{ translate(`cards.${cardId}.text`) }}</span>
-            <span class="foot">{{ translate(`cardType.${def.type}`) }}</span>
+            <span class="text">{{ cardText(cardId) }}</span>
+            <span class="foot">
+                <RarityMark :rarity="def.rarity" />
+                <span class="visually-hidden">{{ translate(`rarity.${def.rarity}`) }}</span>
+                {{ translate(`cardType.${def.type}`) }}
+            </span>
         </span>
         <span v-if="reason" class="reason">{{ reason }}</span>
         <kbd v-if="hotkey" aria-hidden="true">{{ hotkey }}</kbd>
@@ -151,6 +163,7 @@ const gauge = computed(() => {
 }
 
 .name {
+    display: flex;
     text-align: left;
     padding-left: 1.75em;
     min-height: 1.9em;
@@ -160,6 +173,25 @@ const gauge = computed(() => {
     line-height: 1.7;
     white-space: nowrap;
     overflow: hidden;
+
+    .label {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .plus {
+        flex: none;
+    }
+}
+
+.upgraded {
+    .name {
+        color: #ffd58a;
+    }
+
+    .inner {
+        background: linear-gradient(#2b2411, var(--plate) 34%);
+    }
 }
 
 .art {
@@ -186,6 +218,10 @@ const gauge = computed(() => {
 }
 
 .foot {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 0.4em;
     padding-top: 2px;
     border-top: 1px solid var(--brass-lo);
     font-size: 0.86em;

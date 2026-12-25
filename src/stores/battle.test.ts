@@ -5,7 +5,7 @@ import type { BattleState, StepResult } from "../engine/types";
 import { useBattleStore } from "./battle";
 
 vi.mock("../content", () => ({
-    CONTENT: { cards: {}, enemies: {}, encounters: {} },
+    CONTENT: { cards: {}, enemies: {}, encounters: {}, passives: {} },
     STARTER_DECK: ["hook"],
 }));
 vi.mock("../engine", async (importOriginal) => ({
@@ -36,6 +36,10 @@ function fakeState(): BattleState {
             airPerTurn: 3,
             pressure: 0,
             pressureLimit: 10,
+            highPressureAt: 6,
+            pressureDecayPerTurn: 1,
+            nextBurstLoss: null,
+            passives: [],
             statuses: { ...noStatus },
         },
         enemies: [

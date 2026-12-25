@@ -2,9 +2,11 @@
 import { useI18n } from "vue-i18n";
 import { MAX_COPIES, MIN_DECK_SIZE, useBattleStore } from "../../stores/battle";
 import CardFace from "../card/CardFace.vue";
+import { useGameText } from "../composables/useGameText";
 
 const store = useBattleStore();
 const { t: translate } = useI18n();
+const { cardName } = useGameText();
 </script>
 
 <template>
@@ -26,11 +28,7 @@ const { t: translate } = useI18n();
                 <div class="stepper">
                     <button
                         type="button"
-                        :aria-label="
-                            translate('prepare.remove', {
-                                name: translate(`cards.${cardKey}.name`),
-                            })
-                        "
+                        :aria-label="translate('prepare.remove', { name: cardName(cardKey) })"
                         :disabled="store.copiesOf(cardKey) === 0"
                         @click="store.removeCard(cardKey)"
                     >
@@ -39,9 +37,7 @@ const { t: translate } = useI18n();
                     <output>{{ store.copiesOf(cardKey) }}</output>
                     <button
                         type="button"
-                        :aria-label="
-                            translate('prepare.add', { name: translate(`cards.${cardKey}.name`) })
-                        "
+                        :aria-label="translate('prepare.add', { name: cardName(cardKey) })"
                         :disabled="store.copiesOf(cardKey) >= MAX_COPIES"
                         @click="store.addCard(cardKey)"
                     >
@@ -56,6 +52,9 @@ const { t: translate } = useI18n();
 <style scoped lang="scss">
 .editor {
     --card-w: clamp(92px, min(7.6vw, 18vh), 160px);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
 }
 
 header {
@@ -85,9 +84,12 @@ ul {
     grid-template-columns: repeat(auto-fill, var(--card-w));
     justify-content: space-between;
     gap: 1.6vh 8px;
+    min-height: 0;
     margin: 0;
-    padding: 0;
+    padding: 0 8px 8px 0;
+    overflow-y: auto;
     list-style: none;
+    scrollbar-color: var(--brass) #06171a;
 }
 
 .stepper {
@@ -99,8 +101,8 @@ ul {
     border: 1px solid var(--brass-lo);
 
     button {
-        width: 34px;
-        height: 26px;
+        width: 40px;
+        height: 40px;
         border: 0;
         background: #1d3432;
         font-size: 18px;

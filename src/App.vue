@@ -3,9 +3,13 @@ import { watchEffect } from "vue";
 import { useI18n } from "vue-i18n";
 import BattleScreen from "./components/BattleScreen.vue";
 import PrepareScreen from "./components/PrepareScreen.vue";
+import RunScreen from "./components/RunScreen.vue";
+import TitleScreen from "./components/TitleScreen.vue";
 import { useBattleStore } from "./stores/battle";
+import { useSceneStore } from "./stores/scene";
 
-const store = useBattleStore();
+const battle = useBattleStore();
+const scenes = useSceneStore();
 const { t: translate, locale } = useI18n();
 
 watchEffect(() => {
@@ -15,6 +19,8 @@ watchEffect(() => {
 </script>
 
 <template>
-    <BattleScreen v-if="store.scene === 'battle'" :key="store.battleId" />
-    <PrepareScreen v-else />
+    <BattleScreen v-if="battle.scene === 'battle'" :key="battle.battleId" />
+    <RunScreen v-else-if="scenes.current === 'run'" />
+    <PrepareScreen v-else-if="scenes.current === 'practice'" />
+    <TitleScreen v-else />
 </template>

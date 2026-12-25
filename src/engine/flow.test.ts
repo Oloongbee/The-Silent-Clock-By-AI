@@ -129,7 +129,7 @@ describe("回合与牌堆", () => {
         expect(after.drawPile).toHaveLength(2);
     });
 
-    it("回合结束弃手牌、水压降 2 且不低于 0、清玩家缓冲、补气抽牌", () => {
+    it("回合结束弃手牌、水压降 1 且不低于 0、清玩家缓冲、补气抽牌", () => {
         const library = content([]);
         const state = battle(library, ["filler"]);
         state.player.pressure = 1;
