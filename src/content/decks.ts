@@ -1,0 +1,18 @@
+export const STARTER_DECK: readonly string[] = [
+    "hook",
+    "hook",
+    "hook",
+    "hook",
+    "brace",
+    "brace",
+    "brace",
+    "brace",
+    "exhale",
+    "anchorDrop",
+    "prySeam",
+    "rivetBurst",
+    "puncture",
+    "ventValve",
+    "sealPlate",
+    "bellToll",
+];
